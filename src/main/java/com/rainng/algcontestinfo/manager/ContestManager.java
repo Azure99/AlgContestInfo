@@ -69,8 +69,7 @@ public class ContestManager {
             String name = crawler.getClass().getSimpleName().replace("Crawler", "");
             for (int i = 0; i < CRAWL_MAX_RETRY; i++) {
                 try {
-                    crawlOne(crawler);
-                    Set<ContestEntity> set = new TreeSet<>(crawlOne(crawler));
+                    Set<ContestEntity> set = new TreeSet<>(crawler.crawl());
                     newMap.put(name, set);
                     System.out.println(name + ": " + set.size());
                     break;
@@ -84,12 +83,4 @@ public class ContestManager {
         System.out.println("Done!");
     }
 
-    private List<ContestEntity> crawlOne(BaseCrawler crawler) {
-        try {
-            return crawler.crawl();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            return new ArrayList<>();
-        }
-    }
 }

@@ -6,6 +6,7 @@ import com.rainng.algcontestinfo.models.ContestEntity;
 import com.rainng.algcontestinfo.models.ContestStatus;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -15,14 +16,10 @@ public class CodeForcesCrawler extends BaseCrawler {
     private static final String URL = "https://codeforces.com/api/contest.list";
 
     @Override
-    public List<ContestEntity> crawl() {
+    public List<ContestEntity> crawl() throws IOException {
         List<ContestEntity> contestList = new ArrayList<>();
 
         JsonNode contests = fetchContestsJson();
-        if (contests == null || !contests.isArray()) {
-            return contestList;
-        }
-
         for (JsonNode contest : contests) {
             contestList.add(parseContest(contest));
         }
@@ -30,30 +27,53 @@ public class CodeForcesCrawler extends BaseCrawler {
         return contestList;
     }
 
-    private JsonNode fetchContestsJson() {
-        try {
-            ObjectMapper mapper = new ObjectMapper();
-            JsonNode root = mapper.readTree(get(URL));
-            if (!"OK".equals(root.path("status").asText())) {
-                return null;
-            }
-            return root.path("result");
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            return null;
+    private JsonNode fetchContestsJson() throws IOException {
+        JsonNode root = new ObjectMapper().readTree(get(URL));
+        if (root.isMissingNode()) {
+            throw new IllegalStateException("Empty CodeForces contest response");
         }
+        JsonNode responseStatus = root.path("status");
+        if (!"OK".equals(responseStatus.asText())) {
+            throw new IllegalStateException("CodeForces API status is not OK: " + responseStatus.asText());
+        }
+        JsonNode contests = root.path("result");
+        if (!contests.isArray()) {
+            throw new IllegalStateException("CodeForces result must be an array");
+        }
+        return contests;
     }
 
     private ContestEntity parseContest(JsonNode contest) {
-        String id = contest.path("id").asText();
-        String link = "https://codeforces.com/contest/" + id;
-        String name = contest.path("name").asText();
+        JsonNode idNode = contest.path("id");
+        if (!idNode.isIntegralNumber()) {
+            throw new IllegalStateException("CodeForces contest id must be an integer");
+        }
+        JsonNode nameNode = contest.path("name");
+        if (!nameNode.isTextual()) {
+            throw new IllegalStateException("CodeForces contest name must be text");
+        }
+        JsonNode startTimeNode = contest.path("startTimeSeconds");
+        if (!startTimeNode.isIntegralNumber()) {
+            throw new IllegalStateException("CodeForces contest startTimeSeconds must be an integer");
+        }
+        JsonNode durationNode = contest.path("durationSeconds");
+        if (!durationNode.isIntegralNumber()) {
+            throw new IllegalStateException("CodeForces contest durationSeconds must be an integer");
+        }
+        JsonNode phaseNode = contest.path("phase");
+        if (!phaseNode.isTextual()) {
+            throw new IllegalStateException("CodeForces contest phase must be text");
+        }
 
-        Date startTime = new Date(contest.path("startTimeSeconds").asLong() * 1000);
-        long durationSeconds = contest.path("durationSeconds").asLong();
+        String id = idNode.asText();
+        String link = "https://codeforces.com/contest/" + id;
+        String name = nameNode.asText();
+
+        Date startTime = new Date(startTimeNode.asLong() * 1000);
+        long durationSeconds = durationNode.asLong();
         Date endTime = new Date(startTime.getTime() + durationSeconds * 1000);
 
-        String phase = contest.path("phase").asText();
+        String phase = phaseNode.asText();
         boolean register = "BEFORE".equals(phase);
 
         String status = ContestStatus.PUBLIC;

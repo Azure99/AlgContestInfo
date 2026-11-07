@@ -17,34 +17,16 @@ public class BaseCrawler {
         return new ArrayList<>();
     }
 
-    protected String get(String url) {
-        try {
-            return httpRequester.get(url);
-        } catch (IOException ex) {
-            ex.printStackTrace();
-            System.err.println("Request failed: " + url);
-            return "";
-        }
+    protected String get(String url) throws IOException {
+        return httpRequester.get(url);
     }
 
-    protected String get(String url, Map<String, String> headers) {
-        try {
-            return httpRequester.get(url, headers);
-        } catch (IOException ex) {
-            ex.printStackTrace();
-            System.err.println("Request failed: " + url);
-            return "";
-        }
+    protected String get(String url, Map<String, String> headers) throws IOException {
+        return httpRequester.get(url, headers);
     }
 
-    protected String post(String url, String data, Map<String, String> headers) {
-        try {
-            return httpRequester.post(url, data, headers);
-        } catch (IOException ex) {
-            ex.printStackTrace();
-            System.err.println("Request failed: " + url);
-            return "";
-        }
+    protected String post(String url, String data, Map<String, String> headers) throws IOException {
+        return httpRequester.post(url, data, headers);
     }
 
     protected String subStart(String str, String mid) {
@@ -87,6 +69,11 @@ public class BaseCrawler {
         format.setLenient(false);
         format.setTimeZone(TimeZone.getTimeZone(timeZone));
 
-        return format.parse(time, new ParsePosition(0));
+        ParsePosition position = new ParsePosition(0);
+        Date date = time == null ? null : format.parse(time, position);
+        if (date == null || position.getIndex() != time.length()) {
+            throw new IllegalArgumentException("Invalid date '" + time + "' for " + pattern);
+        }
+        return date;
     }
 }

@@ -67,6 +67,11 @@ public class HttpRequester {
     }
 
     private String readDataString(HttpURLConnection conn) throws IOException {
+        int status = conn.getResponseCode();
+        if (status < 200 || status >= 300) {
+            conn.disconnect();
+            throw new IOException("HTTP " + status + " from " + conn.getURL());
+        }
         try (InputStream inputStream = conn.getInputStream()) {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
                 StringBuilder builder = new StringBuilder();
