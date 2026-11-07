@@ -32,8 +32,7 @@ A: 这些OJ在近期未举办比赛或没有举办比赛的意向，当其举办
 <br/>
 Q: 目前支持哪些站点？
 * [CodeForces](https://codeforces.com/contests)
-* [CometOJ](https://cometoj.com/contests)
-* [计蒜客](https://nanti.jisuanke.com/contest)
+* [计蒜客](https://www.jisuanke.com/contests)
 * [LeetCode](https://leetcode.com/contest/)
 * [洛谷](https://www.luogu.com.cn/contest/list)
 * [牛客网](https://ac.nowcoder.com/acm/home)
