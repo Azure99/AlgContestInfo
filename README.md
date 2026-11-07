@@ -35,5 +35,5 @@ Q: 目前支持哪些站点？
 * [CometOJ](https://cometoj.com/contests)
 * [计蒜客](https://nanti.jisuanke.com/contest)
 * [LeetCode](https://leetcode.com/contest/)
-* [洛谷](https://www.luogu.org/contest/list)
+* [洛谷](https://www.luogu.com.cn/contest/list)
 * [牛客网](https://ac.nowcoder.com/acm/home)

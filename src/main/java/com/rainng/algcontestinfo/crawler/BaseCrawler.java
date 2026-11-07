@@ -13,7 +13,7 @@ public class BaseCrawler {
     @Autowired
     private HttpRequester httpRequester;
 
-    public List<ContestEntity> crawl() {
+    public List<ContestEntity> crawl() throws IOException {
         return new ArrayList<>();
     }
 
