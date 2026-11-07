@@ -58,7 +58,7 @@ public class JiSuanKeCrawler extends BaseCrawler {
         }
 
         String name = titleNode.asText();
-        Date startTime = parseDate(startTimeNode.asText(), "yyyy-MM-dd HH:mm:ss");
+        Date startTime = parseDate(startTimeNode.asText(), "yyyy-MM-dd HH:mm:ss", "Asia/Shanghai");
         int durationMinutes = durationNode.asInt();
         Date endTime = Date.from(startTime.toInstant().plusSeconds(durationMinutes * 60L));
         String status = ContestStatus.REGISTER;

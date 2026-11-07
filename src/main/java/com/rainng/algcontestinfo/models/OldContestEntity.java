@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.TimeZone;
 
 public class OldContestEntity {
     private Integer id;
@@ -27,7 +28,9 @@ public class OldContestEntity {
         oldContest.oj = contest.getOj();
         oldContest.name = contest.getName();
         oldContest.startTime = contest.getStartTime();
-        oldContest.week = new SimpleDateFormat("EEEE", Locale.US).format(contest.getStartTime());
+        SimpleDateFormat weekFormat = new SimpleDateFormat("EEEE", Locale.US);
+        weekFormat.setTimeZone(TimeZone.getTimeZone("GMT+8"));
+        oldContest.week = weekFormat.format(contest.getStartTime());
         oldContest.access = contest.getStatus();
         oldContest.link = contest.getLink();
 
